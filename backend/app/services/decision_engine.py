@@ -251,7 +251,9 @@ def analyze_financial_profile(data: Dict[str, Any]) -> Dict[str, Any]:
             "reason": loan_affordability["reason"]
         }
         
-    borrow_cap = calculate_borrowing_capacity(t_inc, data.get('existing_emi', 0))
+    borrow_rate = data.get('annual_interest_rate') or 12.0
+    borrow_tenure = data.get('loan_tenure_months') or 36
+    borrow_cap = calculate_borrowing_capacity(t_inc, data.get('existing_emi', 0), borrow_rate, borrow_tenure)
     
     return {
         "health_score": health,

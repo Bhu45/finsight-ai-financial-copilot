@@ -27,9 +27,9 @@ export function LoanSimulator({ totalIncome, totalExpenses, existingEmi }: LoanS
     return emiTarget * ( (Math.pow(1+r, tenure) - 1) / (r * Math.pow(1+r, tenure)) );
   };
 
-  const conservativeAmount = Math.round(calcAmount(Math.max(0, totalIncome * 0.20 - existingEmi), baseRate, 36) / 10000) * 10000;
-  const balancedAmount = Math.round(calcAmount(Math.max(0, totalIncome * 0.30 - existingEmi), baseRate, 48) / 10000) * 10000;
-  const aggressiveAmount = Math.round(calcAmount(Math.max(0, totalIncome * 0.40 - existingEmi), baseRate, 60) / 10000) * 10000;
+  const conservativeAmount = Math.round(calcAmount(Math.max(0, totalIncome * 0.15 - existingEmi), baseRate, 36) / 10000) * 10000;
+  const balancedAmount = Math.round(calcAmount(Math.max(0, totalIncome * 0.25 - existingEmi), baseRate, 48) / 10000) * 10000;
+  const aggressiveAmount = Math.round(calcAmount(Math.max(0, totalIncome * 0.35 - existingEmi), baseRate, 60) / 10000) * 10000;
 
   const [amount, setAmount] = useState<number>(balancedAmount || 100000);
   const [rate, setRate] = useState<number>(baseRate);
