@@ -1,6 +1,6 @@
 import json
 import sys
-from backend.app.services.decision_engine import analyze_financial_profile
+from app.services.decision_engine import analyze_financial_profile
 
 HEALTHY = {
     "monthly_income": 120000,
