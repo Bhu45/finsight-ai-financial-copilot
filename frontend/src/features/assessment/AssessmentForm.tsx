@@ -122,6 +122,7 @@ export function AssessmentForm() {
       
       // 3. Save to session storage and route to dashboard
       sessionStorage.setItem("finsight_decision", JSON.stringify(decisionData));
+      sessionStorage.setItem("finsight_decision_input", JSON.stringify(data));
       window.location.href = "/dashboard";
 
     } catch (err: any) {

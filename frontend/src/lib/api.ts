@@ -42,3 +42,25 @@ export async function fetchAIExplanation(decisionData: any) {
     throw error;
   }
 }
+
+export async function analyzeStress(payload: any) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/stress/analyze`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to analyze stress scenario");
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Stress API Error:", error);
+    throw error;
+  }
+}
+

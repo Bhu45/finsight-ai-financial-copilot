@@ -6,6 +6,7 @@ import { formatCurrency } from "@/lib/utils";
 import { ArrowLeft, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Loader2, Info, Sparkles } from "lucide-react";
 import { fetchAIExplanation } from "@/lib/api";
 import { LoanSimulator } from "@/features/dashboard/LoanSimulator";
+import { StressLab } from "@/features/dashboard/StressLab";
 import { PieChart, Pie, Cell, Tooltip as RechartsTooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
 
 export default function DashboardPage() {
@@ -315,6 +316,11 @@ export default function DashboardPage() {
             ))}
           </div>
         </div>
+
+        {/* STRESS LAB */}
+        {rawAssessmentData && (
+          <StressLab originalProfile={JSON.parse(rawAssessmentData)} />
+        )}
 
         {/* LOAN SIMULATOR */}
         <LoanSimulator 
