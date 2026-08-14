@@ -26,6 +26,7 @@ class StressScenarioResponse(BaseModel):
     score_change: int
     resilience_score: int
     resilience_label: str
+    cashflow_drop_pct: float
     survival_months: Optional[float] = None
     explanations: List[str]
     recommendations: List[str]

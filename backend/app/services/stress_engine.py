@@ -2,15 +2,34 @@ import copy
 from typing import Dict, Any
 from app.services.decision_engine import analyze_financial_profile, calculate_total_expenses, calculate_essential_expenses
 
-def calculate_resilience_score(baseline_health: int, stressed_health: int, stressed_disposable: float, buffer_exhausted: bool) -> int:
+def calculate_resilience_score(baseline_health: int, stressed_health: int, stressed_disposable: float, buffer_exhausted: bool, cashflow_drop_pct: float, stressed_dti: float, baseline_dti: float) -> int:
     base_resilience = stressed_health
     health_drop = max(0, baseline_health - stressed_health)
     health_drop_penalty = 0.5 * health_drop
     
-    cashflow_penalty = 15 if stressed_disposable < 0 else 0
-    buffer_penalty = 15 if buffer_exhausted else 0
+    cashflow_penalty = 20 if stressed_disposable < 0 else 0
+    buffer_penalty = 20 if buffer_exhausted else 0
     
-    resilience_score = base_resilience - health_drop_penalty - cashflow_penalty - buffer_penalty
+    cashflow_drop_penalty = 0
+    if cashflow_drop_pct > 50:
+        cashflow_drop_penalty = 20
+    elif cashflow_drop_pct > 30:
+        cashflow_drop_penalty = 15
+    elif cashflow_drop_pct > 20:
+        cashflow_drop_penalty = 10
+    elif cashflow_drop_pct > 10:
+        cashflow_drop_penalty = 5
+        
+    debt_penalty = 0
+    dti_increase = stressed_dti - baseline_dti
+    if dti_increase > 20:
+        debt_penalty = 15
+    elif dti_increase > 10:
+        debt_penalty = 10
+    elif dti_increase > 5:
+        debt_penalty = 5
+    
+    resilience_score = base_resilience - health_drop_penalty - cashflow_penalty - buffer_penalty - cashflow_drop_penalty - debt_penalty
     return max(0, min(100, int(round(resilience_score))))
 
 def get_resilience_label(score: int) -> str:
@@ -20,9 +39,18 @@ def get_resilience_label(score: int) -> str:
         return "VULNERABLE"
     return "HIGHLY VULNERABLE"
 
-def generate_explanations(baseline: dict, stressed: dict, scenario: str, survival_months: float = None) -> list:
+def generate_explanations(baseline: dict, stressed: dict, scenario: str, survival_months: float = None, cashflow_drop_pct: float = 0) -> list:
     explanations = []
     
+    baseline_disp = baseline.get('disposable_income', {}).get('value', 0)
+    stressed_disp = stressed.get('disposable_income', {}).get('value', 0)
+    
+    if scenario == "income_drop":
+        if stressed_disp < 0:
+            explanations.append(f"A 20% income reduction completely eliminates your disposable cash flow, reducing your financial resilience.")
+        else:
+            explanations.append(f"Your Health Score remains strong, but a 20% income reduction cuts disposable cash from ₹{baseline_disp:,.0f} to ₹{stressed_disp:,.0f}, reducing your financial resilience.")
+            
     # Debt Burden
     stressed_dti = stressed.get('dti', {}).get('percentage', 0)
     baseline_dti = baseline.get('dti', {}).get('percentage', 0)
@@ -34,11 +62,11 @@ def generate_explanations(baseline: dict, stressed: dict, scenario: str, surviva
             explanations.append(f"Your debt burden is elevated at {stressed_dti:.1f}%, meaning fixed payments consume a critical share of your remaining income.")
 
     # Cashflow
-    stressed_disp = stressed.get('disposable_income', {}).get('value', 0)
-    if stressed_disp < 0:
-        explanations.append("Your projected expenses and debt payments exceed your monthly income under this scenario, resulting in a negative cash flow.")
-    elif stressed_disp < baseline.get('disposable_income', {}).get('value', 0) / 2:
-        explanations.append("Your disposable income drops significantly, reducing your ability to save or handle further unexpected costs.")
+    if scenario != "income_drop":
+        if stressed_disp < 0:
+            explanations.append("Your projected expenses and debt payments exceed your monthly income under this scenario, resulting in a negative cash flow.")
+        elif cashflow_drop_pct > 30:
+            explanations.append(f"Your disposable income drops significantly by {cashflow_drop_pct:.1f}%, reducing your ability to save or handle further unexpected costs.")
         
     # Buffer
     if survival_months is not None:
@@ -164,12 +192,25 @@ def analyze_stress_scenario(original_profile: Dict[str, Any], scenario: str, par
     
     score_change = stressed_health - baseline_health
     
+    baseline_disp = baseline_result.get("disposable_income", {}).get("value", 0)
     stressed_disp = stressed_result.get("disposable_income", {}).get("value", 0)
     
-    resilience_score = calculate_resilience_score(baseline_health, stressed_health, stressed_disp, buffer_exhausted)
+    baseline_dti = baseline_result.get("dti", {}).get("percentage", 0)
+    stressed_dti = stressed_result.get("dti", {}).get("percentage", 0)
+    
+    cashflow_drop_pct = 0.0
+    if baseline_disp > 0:
+        cashflow_drop_pct = ((baseline_disp - stressed_disp) / baseline_disp) * 100
+    elif baseline_disp <= 0 and stressed_disp < baseline_disp:
+        cashflow_drop_pct = 100.0  # Massive drop if already negative
+        
+    resilience_score = calculate_resilience_score(
+        baseline_health, stressed_health, stressed_disp, buffer_exhausted, 
+        cashflow_drop_pct, stressed_dti, baseline_dti
+    )
     resilience_label = get_resilience_label(resilience_score)
     
-    explanations = generate_explanations(baseline_result, stressed_result, scenario, survival_months)
+    explanations = generate_explanations(baseline_result, stressed_result, scenario, survival_months, cashflow_drop_pct)
     recommendations = generate_recommendations(stressed_result, buffer_exhausted)
     
     def extract_metrics(res):
@@ -187,6 +228,7 @@ def analyze_stress_scenario(original_profile: Dict[str, Any], scenario: str, par
         "score_change": score_change,
         "resilience_score": resilience_score,
         "resilience_label": resilience_label,
+        "cashflow_drop_pct": cashflow_drop_pct,
         "survival_months": survival_months,
         "explanations": explanations,
         "recommendations": recommendations

@@ -253,6 +253,11 @@ export function StressLab({ originalProfile }: StressLabProps) {
                     </div>
                     <div className="text-center mt-2 font-medium">
                       {formatCurrency(result.baseline.disposable_income)} → {formatCurrency(result.stressed.disposable_income)}
+                      {result.cashflow_drop_pct > 0 && (
+                        <div className="text-sm text-slate-500 mt-1">
+                          Cash Flow Impact: -{result.cashflow_drop_pct.toFixed(1)}%
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
