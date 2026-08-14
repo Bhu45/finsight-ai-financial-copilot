@@ -8,7 +8,7 @@ import { DEMO_PROFILES } from "./DemoProfiles";
 import { submitAssessment } from "@/lib/api";
 import { formatCurrency } from "@/lib/utils";
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-
+import { motion, AnimatePresence } from "motion/react";
 const STEPS = ["Income", "Expenses", "Existing Debt", "Savings", "Proposed Loan", "Review"];
 
 export function AssessmentForm() {
@@ -107,7 +107,7 @@ export function AssessmentForm() {
       const assessmentResult = await submitAssessment(data);
       
       // 2. Call Decision Engine
-      const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+      const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "/api/v1";
       const decisionResponse = await fetch(`${API_BASE_URL}/decision/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -165,10 +165,18 @@ export function AssessmentForm() {
         </div>
       )}
 
-      <form onSubmit={form.handleSubmit(onSubmit)} className="bg-white p-6 sm:p-10 rounded-2xl shadow-sm border border-slate-200">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="bg-white p-6 sm:p-10 rounded-3xl shadow-sm border border-black/5 overflow-hidden">
+        <AnimatePresence mode="wait">
         
         {/* Step 1: Income */}
-        <div className={currentStep === 0 ? "block" : "hidden"}>
+        {currentStep === 0 && (
+          <motion.div
+            key="step0"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          >
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Income Details</h2>
           <div className="grid sm:grid-cols-2 gap-6">
             <div>
@@ -200,10 +208,18 @@ export function AssessmentForm() {
               </select>
             </div>
           </div>
-        </div>
+          </motion.div>
+        )}
 
         {/* Step 2: Expenses */}
-        <div className={currentStep === 1 ? "block" : "hidden"}>
+        {currentStep === 1 && (
+          <motion.div
+            key="step1"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          >
           <h2 className="text-2xl font-bold text-slate-900 mb-2">Monthly Expenses</h2>
           <p className="text-slate-500 mb-6 text-sm">Include average monthly amounts.</p>
           
@@ -230,10 +246,18 @@ export function AssessmentForm() {
               <span className={disposableIncome > 0 ? "text-emerald-600" : "text-red-600"}>{formatCurrency(disposableIncome)}</span>
             </div>
           </div>
-        </div>
+          </motion.div>
+        )}
 
         {/* Step 3: Existing Debt */}
-        <div className={currentStep === 2 ? "block" : "hidden"}>
+        {currentStep === 2 && (
+          <motion.div
+            key="step2"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          >
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Existing Debt</h2>
           <div className="grid sm:grid-cols-2 gap-6">
             <div>
@@ -259,10 +283,18 @@ export function AssessmentForm() {
               </select>
             </div>
           </div>
-        </div>
+          </motion.div>
+        )}
 
         {/* Step 4: Savings */}
-        <div className={currentStep === 3 ? "block" : "hidden"}>
+        {currentStep === 3 && (
+          <motion.div
+            key="step3"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          >
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Savings & Buffer</h2>
           <div className="grid sm:grid-cols-2 gap-6 mb-8">
             <div>
@@ -286,10 +318,18 @@ export function AssessmentForm() {
               <p className="text-xs text-blue-700">This metric shows how many months of essential expenses your emergency fund can cover if you lose your income. A safe buffer is typically 3-6 months.</p>
             </div>
           </div>
-        </div>
+          </motion.div>
+        )}
 
         {/* Step 5: Proposed Loan */}
-        <div className={currentStep === 4 ? "block" : "hidden"}>
+        {currentStep === 4 && (
+          <motion.div
+            key="step4"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          >
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Proposed Loan (Optional)</h2>
           
           <div className="mb-6 flex items-center gap-3">
@@ -343,10 +383,18 @@ export function AssessmentForm() {
               </div>
             </>
           )}
-        </div>
+          </motion.div>
+        )}
 
         {/* Step 6: Review */}
-        <div className={currentStep === 5 ? "block" : "hidden"}>
+        {currentStep === 5 && (
+          <motion.div
+            key="step5"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          >
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Review Information</h2>
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -392,25 +440,27 @@ export function AssessmentForm() {
               FinSight processes synthetic and demo data for prototype evaluation. Real financial data is not required.
             </p>
           </div>
-        </div>
+          </motion.div>
+        )}
+        </AnimatePresence>
 
         {/* Form Actions */}
-        <div className="mt-10 pt-6 border-t border-slate-200 flex justify-between items-center">
+        <div className="mt-10 pt-6 border-t border-black/5 flex justify-between items-center relative z-10">
           {currentStep > 0 ? (
-            <button type="button" onClick={handleBack} className="px-6 py-2.5 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition-colors">
+            <motion.button whileTap={{ scale: 0.95 }} type="button" onClick={handleBack} className="px-6 py-2.5 border border-black/10 text-[#1d1d1f] font-medium rounded-xl hover:bg-black/5 transition-colors">
               Back
-            </button>
+            </motion.button>
           ) : <div></div>}
           
           {currentStep < STEPS.length - 1 ? (
-            <button type="button" onClick={handleNext} className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg transition-colors">
+            <motion.button whileTap={{ scale: 0.95 }} type="button" onClick={handleNext} className="px-6 py-2.5 bg-[#1d1d1f] hover:bg-black text-white font-medium rounded-xl transition-colors">
               Continue
-            </button>
+            </motion.button>
           ) : (
-            <button type="submit" disabled={isSubmitting} className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-md transition-colors flex items-center gap-2">
+            <motion.button whileTap={{ scale: 0.95 }} type="submit" disabled={isSubmitting} className="px-8 py-3 bg-[#0071e3] hover:bg-[#0077ED] text-white font-medium rounded-xl shadow-sm transition-colors flex items-center gap-2">
               {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
               {isSubmitting ? "Analyzing..." : "Analyze My Financial Health"}
-            </button>
+            </motion.button>
           )}
         </div>
       </form>

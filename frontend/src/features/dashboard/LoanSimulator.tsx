@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { formatCurrency } from "@/lib/utils";
-import { CheckCircle2, AlertTriangle, XCircle, Info } from "lucide-react";
+import { CheckCircle2, AlertTriangle, XCircle, ChevronRight } from "lucide-react";
 
 interface LoanSimulatorProps {
   totalIncome: number;
@@ -11,16 +11,11 @@ interface LoanSimulatorProps {
 }
 
 export function LoanSimulator({ totalIncome, totalExpenses, existingEmi }: LoanSimulatorProps) {
-  // Derive comfortable capacity for presets
   const maxComfortableEmi = totalIncome * 0.25;
   const availableEmi = Math.max(0, maxComfortableEmi - existingEmi);
   
-  const baseRate = 12.0; // 12% default
+  const baseRate = 12.0; 
 
-  // Calculate presets based on income capacity
-  // Aggressive: EMI takes up to 40% of total income (if possible) minus existing
-  // Balanced: EMI takes up to 30% of total income minus existing
-  // Conservative: EMI takes up to 20% of total income minus existing
   const calcAmount = (emiTarget: number, rate: number, tenure: number) => {
     if (emiTarget <= 0) return 0;
     const r = rate / 12 / 100;
@@ -47,7 +42,6 @@ export function LoanSimulator({ totalIncome, totalExpenses, existingEmi }: LoanS
   });
 
   useEffect(() => {
-    // Exact same formula as backend
     const p = amount || 0;
     const r = (rate || 0) / 12 / 100;
     const n = tenure || 1;
@@ -98,75 +92,84 @@ export function LoanSimulator({ totalIncome, totalExpenses, existingEmi }: LoanS
   }, [amount, rate, tenure, totalIncome, totalExpenses, existingEmi]);
 
   return (
-    <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
-      <h2 className="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
-        <Info className="w-5 h-5 text-blue-600" /> Loan What-If Simulator
-      </h2>
-      <p className="text-sm text-slate-500 mb-6">This is an educational prototype estimate, not a lending decision.</p>
-      
-      <div className="flex gap-2 mb-8 overflow-x-auto pb-2">
-        <button onClick={() => { setAmount(conservativeAmount || 50000); setTenure(36); setRate(baseRate); }} className="px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-sm font-medium hover:bg-emerald-100 transition-colors whitespace-nowrap">
-          Conservative Scenario
+    <div>
+      <div className="mb-12">
+        <h2 className="text-3xl font-bold tracking-tight mb-2">Loan Simulator</h2>
+        <p className="text-slate-500 text-lg font-medium">Evaluate how a new loan affects your monthly budget.</p>
+      </div>
+
+      <div className="flex gap-2 sm:gap-4 mb-12 overflow-x-auto pb-2">
+        <button onClick={() => { setAmount(conservativeAmount || 50000); setTenure(36); setRate(baseRate); }} className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-full text-sm font-semibold transition-colors whitespace-nowrap">
+          Conservative
         </button>
-        <button onClick={() => { setAmount(balancedAmount || 150000); setTenure(48); setRate(baseRate); }} className="px-4 py-2 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-sm font-medium hover:bg-blue-100 transition-colors whitespace-nowrap">
-          Balanced Scenario
+        <button onClick={() => { setAmount(balancedAmount || 150000); setTenure(48); setRate(baseRate); }} className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-full text-sm font-semibold transition-colors whitespace-nowrap">
+          Balanced
         </button>
-        <button onClick={() => { setAmount(aggressiveAmount || 300000); setTenure(60); setRate(baseRate); }} className="px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-sm font-medium hover:bg-amber-100 transition-colors whitespace-nowrap">
-          Aggressive Scenario
+        <button onClick={() => { setAmount(aggressiveAmount || 300000); setTenure(60); setRate(baseRate); }} className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-full text-sm font-semibold transition-colors whitespace-nowrap">
+          Aggressive
         </button>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="space-y-6">
+      <div className="grid lg:grid-cols-12 gap-12 lg:gap-24 items-start">
+        {/* INPUTS */}
+        <div className="lg:col-span-5 space-y-10">
           <div>
-            <div className="flex justify-between mb-2">
-              <label className="text-sm font-semibold text-slate-700">Loan Amount</label>
-              <span className="font-bold text-slate-900">{formatCurrency(amount)}</span>
+            <div className="flex justify-between items-baseline mb-3">
+              <label className="text-sm font-semibold text-slate-500 uppercase tracking-widest">Amount</label>
+              <span className="text-2xl font-bold text-slate-900">{formatCurrency(amount)}</span>
             </div>
-            <input type="range" min="10000" max="5000000" step="10000" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
+            <input type="range" min="10000" max="5000000" step="10000" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
           </div>
           <div>
-            <div className="flex justify-between mb-2">
-              <label className="text-sm font-semibold text-slate-700">Interest Rate (%)</label>
-              <span className="font-bold text-slate-900">{rate.toFixed(1)}%</span>
+            <div className="flex justify-between items-baseline mb-3">
+              <label className="text-sm font-semibold text-slate-500 uppercase tracking-widest">Rate</label>
+              <span className="text-2xl font-bold text-slate-900">{rate.toFixed(1)}%</span>
             </div>
-            <input type="range" min="5" max="36" step="0.5" value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
+            <input type="range" min="5" max="36" step="0.5" value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
           </div>
           <div>
-            <div className="flex justify-between mb-2">
-              <label className="text-sm font-semibold text-slate-700">Tenure (Months)</label>
-              <span className="font-bold text-slate-900">{tenure} mo</span>
+            <div className="flex justify-between items-baseline mb-3">
+              <label className="text-sm font-semibold text-slate-500 uppercase tracking-widest">Tenure</label>
+              <span className="text-2xl font-bold text-slate-900">{tenure} mo</span>
             </div>
-            <input type="range" min="6" max="120" step="6" value={tenure} onChange={(e) => setTenure(Number(e.target.value))} className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
+            <input type="range" min="6" max="120" step="6" value={tenure} onChange={(e) => setTenure(Number(e.target.value))} className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
           </div>
         </div>
 
-        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 flex flex-col justify-between">
-          <div>
+        <div className="hidden lg:flex lg:col-span-1 justify-center items-center">
+          <ChevronRight className="w-8 h-8 text-slate-300" />
+        </div>
+
+        {/* OUTPUT */}
+        <div className="lg:col-span-6 flex flex-col justify-center">
+          <div className="mb-6">
+            <span className="text-sm font-semibold text-slate-500 uppercase tracking-widest block mb-2">Monthly EMI</span>
+            <div className="text-7xl sm:text-8xl font-bold tracking-tighter text-[#1d1d1f]">
+              {formatCurrency(results.emi)}
+            </div>
+          </div>
+          
+          <div className="mt-8">
             <div className="flex items-center gap-3 mb-4">
-              {results.status === "comfortably_affordable" ? <CheckCircle2 className="w-6 h-6 text-emerald-500" /> : 
-               results.status === "not_recommended" ? <XCircle className="w-6 h-6 text-red-500" /> : 
-               <AlertTriangle className="w-6 h-6 text-amber-500" />}
-              <h3 className="font-bold text-slate-900 capitalize">{results.status.replace(/_/g, " ")}</h3>
+              {results.status === "comfortably_affordable" ? <CheckCircle2 className="w-6 h-6 text-emerald-600" /> : 
+               results.status === "not_recommended" ? <XCircle className="w-6 h-6 text-red-600" /> : 
+               <AlertTriangle className="w-6 h-6 text-amber-600" />}
+              <h3 className="text-2xl font-bold text-[#1d1d1f] capitalize">{results.status.replace(/_/g, " ")}</h3>
             </div>
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <p className="text-lg text-slate-600 font-medium mb-8 leading-relaxed max-w-lg">
+              {results.reason}
+            </p>
+            
+            <div className="grid grid-cols-2 gap-x-12 gap-y-6">
               <div>
-                <p className="text-xs text-slate-500 uppercase font-semibold mb-1">New EMI</p>
-                <p className="text-lg font-bold text-slate-900">{formatCurrency(results.emi)}</p>
+                <span className="text-sm font-semibold text-slate-500 uppercase tracking-widest block mb-1">Total Interest</span>
+                <span className="text-xl font-bold">{formatCurrency(results.totalInterest)}</span>
               </div>
               <div>
-                <p className="text-xs text-slate-500 uppercase font-semibold mb-1">Total Interest</p>
-                <p className="text-lg font-bold text-slate-900">{formatCurrency(results.totalInterest)}</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-200">
-              <div>
-                <p className="text-xs text-slate-500 uppercase font-semibold mb-1">New Burden</p>
-                <p className={`text-lg font-bold ${(results.emiBurden*100) > 45 ? 'text-red-600' : 'text-slate-900'}`}>{(results.emiBurden * 100).toFixed(1)}%</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 uppercase font-semibold mb-1">Disposable Cash</p>
-                <p className={`text-lg font-bold ${results.postLoanDisposable <= 0 ? 'text-red-600' : 'text-emerald-600'}`}>{formatCurrency(results.postLoanDisposable)}</p>
+                <span className="text-sm font-semibold text-slate-500 uppercase tracking-widest block mb-1">New Burden</span>
+                <span className={`text-xl font-bold ${(results.emiBurden*100) > 45 ? 'text-red-600' : 'text-slate-900'}`}>
+                  {(results.emiBurden * 100).toFixed(1)}%
+                </span>
               </div>
             </div>
           </div>

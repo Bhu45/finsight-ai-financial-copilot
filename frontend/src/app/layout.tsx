@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
 import { LineChart } from "lucide-react";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "FinSight | Understand Your Money",
@@ -25,21 +14,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-        <header className="border-b border-slate-200 bg-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="bg-blue-600 p-1.5 rounded-lg group-hover:bg-blue-700 transition-colors">
+    <html lang="en" className="h-full antialiased">
+      <body className="min-h-screen flex flex-col bg-[var(--color-background)] text-[var(--color-foreground)] selection:bg-blue-200">
+        <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/70 border-b border-black/5 transition-all duration-300">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-[3.5rem] flex items-center justify-between">
+            <Link href="/" className="flex items-center gap-2 group active:scale-95 transition-transform duration-200">
+              <div className="bg-[#0071e3] p-1.5 rounded-lg group-hover:bg-[#0077ED] transition-colors shadow-sm">
                 <LineChart className="w-5 h-5 text-white" />
               </div>
-              <span className="font-bold text-xl tracking-tight text-slate-900">FinSight</span>
+              <span className="font-semibold text-[19px] tracking-tight text-[#1d1d1f]">FinSight</span>
             </Link>
             <nav className="flex items-center gap-6">
-              <Link href="/assessment" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
+              <Link href="/assessment" className="text-[13px] tracking-wide font-medium text-[#1d1d1f]/70 hover:text-[#1d1d1f] active:text-[#1d1d1f]/50 transition-colors">
                 Assessment
               </Link>
-              <Link href="/dashboard" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
+              <Link href="/dashboard" className="text-[13px] tracking-wide font-medium text-[#1d1d1f]/70 hover:text-[#1d1d1f] active:text-[#1d1d1f]/50 transition-colors">
                 Dashboard
               </Link>
             </nav>
@@ -48,8 +37,8 @@ export default function RootLayout({
 
         <main className="flex-1 flex flex-col">{children}</main>
 
-        <footer className="border-t border-slate-200 bg-white py-8">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-slate-500">
+        <footer className="border-t border-black/5 bg-white py-12">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-[12px] text-[#1d1d1f]/50">
             <p>FinSight is a prototype financial decision-support tool and does not provide lending, credit approval, or regulated financial advice.</p>
             <p className="mt-2">© {new Date().getFullYear()} FinSight. Built for Open Innovation Hackathon.</p>
           </div>
