@@ -141,19 +141,19 @@ export function LoanSimulator({ totalIncome, totalExpenses, existingEmi }: LoanS
         </div>
 
         {/* OUTPUT */}
-        <div className="lg:col-span-6 flex flex-col justify-center">
-          <div className="mb-6">
+        <div className="lg:col-span-6 flex flex-col justify-center bg-slate-50 p-8 sm:p-10 rounded-3xl border border-slate-100">
+          <div className="mb-4">
             <span className="text-sm font-semibold text-slate-500 uppercase tracking-widest block mb-2">Monthly EMI</span>
             <div className="text-7xl sm:text-8xl font-bold tracking-tighter text-[#1d1d1f]">
               {formatCurrency(results.emi)}
             </div>
           </div>
           
-          <div className="mt-8">
-            <div className="flex items-center gap-3 mb-4">
-              {results.status === "comfortably_affordable" ? <CheckCircle2 className="w-6 h-6 text-emerald-600" /> : 
-               results.status === "not_recommended" ? <XCircle className="w-6 h-6 text-red-600" /> : 
-               <AlertTriangle className="w-6 h-6 text-amber-600" />}
+          <div className="mt-6 border-t border-black/5 pt-6">
+            <div className="flex items-center gap-3 mb-3">
+              {results.status === "comfortably_affordable" ? <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" /> : 
+               results.status === "not_recommended" ? <XCircle className="w-6 h-6 text-red-600 shrink-0" /> : 
+               <AlertTriangle className="w-6 h-6 text-amber-600 shrink-0" />}
               <h3 className="text-2xl font-bold text-[#1d1d1f] capitalize">{results.status.replace(/_/g, " ")}</h3>
             </div>
             <p className="text-lg text-slate-600 font-medium mb-8 leading-relaxed max-w-lg">
@@ -163,11 +163,11 @@ export function LoanSimulator({ totalIncome, totalExpenses, existingEmi }: LoanS
             <div className="grid grid-cols-2 gap-x-12 gap-y-6">
               <div>
                 <span className="text-sm font-semibold text-slate-500 uppercase tracking-widest block mb-1">Total Interest</span>
-                <span className="text-xl font-bold">{formatCurrency(results.totalInterest)}</span>
+                <span className="text-2xl font-bold">{formatCurrency(results.totalInterest)}</span>
               </div>
               <div>
                 <span className="text-sm font-semibold text-slate-500 uppercase tracking-widest block mb-1">New Burden</span>
-                <span className={`text-xl font-bold ${(results.emiBurden*100) > 45 ? 'text-red-600' : 'text-slate-900'}`}>
+                <span className={`text-2xl font-bold ${(results.emiBurden*100) > 45 ? 'text-red-600' : 'text-slate-900'}`}>
                   {(results.emiBurden * 100).toFixed(1)}%
                 </span>
               </div>

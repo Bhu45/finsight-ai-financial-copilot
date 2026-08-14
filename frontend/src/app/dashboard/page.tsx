@@ -90,7 +90,7 @@ export default function DashboardPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
         
         {/* HERO SECTION */}
-        <div className="flex flex-col md:flex-row md:items-start gap-12 md:gap-16 mb-20">
+        <div className="flex flex-col md:flex-row md:items-start gap-12 md:gap-16 mb-14">
           <div className="shrink-0 flex flex-col items-start">
             <span className="text-[13px] font-semibold uppercase tracking-widest text-slate-400 mb-2 block">FinSight Health Score</span>
             <div className={`text-8xl sm:text-[140px] leading-none font-bold tracking-tighter ${health_score >= 80 ? 'text-emerald-600' : health_score >= 60 ? 'text-blue-600' : 'text-red-600'}`}>
@@ -144,7 +144,7 @@ export default function DashboardPage() {
         </div>
 
         {/* HEALTH FACTORS - Analytical Rows */}
-        <div className="mb-20">
+        <div className="mb-14">
           <div className="mb-10 flex items-end justify-between">
             <div>
               <h2 className="text-3xl font-bold tracking-tight mb-2">What's driving your score?</h2>
@@ -176,7 +176,7 @@ export default function DashboardPage() {
         </div>
 
         {/* AI EXPLANATION - Minimal Report Style */}
-        <div className="mb-20">
+        <div className="mb-14">
           <div className="flex items-center gap-3 mb-8">
             <Sparkles className="w-6 h-6 text-blue-600" />
             <h2 className="text-3xl font-bold tracking-tight">AI Insights</h2>
@@ -242,7 +242,7 @@ export default function DashboardPage() {
 
         {/* STRESS LAB */}
         {rawAssessmentData && (
-          <div className="mb-20">
+          <div className="mb-14">
             <StressLab originalProfile={JSON.parse(rawAssessmentData)} />
           </div>
         )}

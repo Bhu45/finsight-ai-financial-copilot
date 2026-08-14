@@ -22,24 +22,25 @@ export function StressLab({ originalProfile }: StressLabProps) {
   const [loanTenure, setLoanTenure] = useState(48);
   const [jobLossMonths, setJobLossMonths] = useState(3);
 
-  const runScenario = async () => {
+  const runScenario = async (scenarioOverride?: string) => {
     setLoading(true);
     setError(null);
     try {
+      const currentScenario = scenarioOverride || activeScenario;
       const payload: any = {
         original_profile: originalProfile,
-        scenario: activeScenario,
+        scenario: currentScenario,
       };
 
-      if (activeScenario === "income_drop") {
+      if (currentScenario === "income_drop") {
         payload.income_drop_percent = 20;
-      } else if (activeScenario === "expense_spike") {
+      } else if (currentScenario === "expense_spike") {
         payload.expense_amount = expenseAmount;
-      } else if (activeScenario === "new_loan") {
+      } else if (currentScenario === "new_loan") {
         payload.loan_amount = loanAmount;
         payload.interest_rate = loanRate;
         payload.tenure_months = loanTenure;
-      } else if (activeScenario === "job_loss") {
+      } else if (currentScenario === "job_loss") {
         payload.months = jobLossMonths;
       }
 
@@ -61,7 +62,8 @@ export function StressLab({ originalProfile }: StressLabProps) {
   React.useEffect(() => {
     // Automatically run the first scenario on mount
     if (!result && !loading && !error) {
-      runScenario();
+      setActiveScenario("income_drop");
+      runScenario("income_drop");
     }
   }, []);
 
@@ -72,9 +74,9 @@ export function StressLab({ originalProfile }: StressLabProps) {
         <p className="text-slate-500 text-lg font-medium">Select a scenario to stress-test your financial buffers.</p>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-12 lg:gap-24 items-start">
+      <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* CONTROLS */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-100">
           
           <div className="flex flex-col gap-2 mb-8">
             <button
@@ -176,9 +178,9 @@ export function StressLab({ originalProfile }: StressLabProps) {
           </div>
 
           <button
-            onClick={runScenario}
+            onClick={() => runScenario()}
             disabled={loading}
-            className="w-full bg-[#1d1d1f] hover:bg-black text-white font-semibold py-4 rounded-full transition-colors disabled:opacity-50 text-lg flex items-center justify-center gap-2"
+            className="w-full bg-[#1d1d1f] hover:bg-black text-white font-semibold py-4 rounded-2xl transition-colors disabled:opacity-50 text-lg flex items-center justify-center gap-2"
           >
             {loading ? "Running Stress Test..." : "Run Stress Test"}
           </button>
@@ -186,9 +188,9 @@ export function StressLab({ originalProfile }: StressLabProps) {
         </div>
 
         {/* RESULTS */}
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 flex flex-col justify-center lg:pl-4">
           {!result ? (
-            <div className="h-full min-h-[400px] flex flex-col items-center justify-center text-slate-400">
+            <div className="h-full min-h-[400px] flex flex-col items-center justify-center text-slate-400 bg-slate-50 rounded-3xl border border-slate-100 p-8">
               <Activity className="w-16 h-16 mb-4 opacity-20" />
               <p className="text-lg font-medium">Run a scenario to see the impact.</p>
             </div>
