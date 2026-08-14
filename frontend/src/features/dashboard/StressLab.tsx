@@ -22,11 +22,11 @@ export function StressLab({ originalProfile }: StressLabProps) {
   const [loanTenure, setLoanTenure] = useState(48);
   const [jobLossMonths, setJobLossMonths] = useState(3);
 
-  const runScenario = async (scenarioOverride?: string) => {
+  const runScenario = async (scenarioOverride?: string | any) => {
     setLoading(true);
     setError(null);
     try {
-      const currentScenario = scenarioOverride || activeScenario;
+      const currentScenario = typeof scenarioOverride === "string" ? scenarioOverride : activeScenario;
       const payload: any = {
         original_profile: originalProfile,
         scenario: currentScenario,
@@ -42,6 +42,10 @@ export function StressLab({ originalProfile }: StressLabProps) {
         payload.tenure_months = loanTenure;
       } else if (currentScenario === "job_loss") {
         payload.months = jobLossMonths;
+      } else {
+        // Fallback for safety
+        payload.scenario = "income_drop";
+        payload.income_drop_percent = 20;
       }
 
       const res = await analyzeStress(payload);
@@ -61,10 +65,14 @@ export function StressLab({ originalProfile }: StressLabProps) {
 
   React.useEffect(() => {
     // Automatically run the first scenario on mount
-    if (!result && !loading && !error) {
-      setActiveScenario("income_drop");
-      runScenario("income_drop");
-    }
+    const timer = setTimeout(() => {
+      if (!result && !loading && !error) {
+        setActiveScenario("income_drop");
+        runScenario("income_drop");
+      }
+    }, 100);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
