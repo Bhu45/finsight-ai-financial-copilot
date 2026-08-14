@@ -16,6 +16,7 @@ export function StressLab({ originalProfile }: StressLabProps) {
   const [error, setError] = useState<string | null>(null);
 
   // Scenario specific states
+  const [incomeDropPercent, setIncomeDropPercent] = useState(20);
   const [expenseAmount, setExpenseAmount] = useState(50000);
   const [loanAmount, setLoanAmount] = useState(500000);
   const [loanRate, setLoanRate] = useState(12.0);
@@ -33,7 +34,7 @@ export function StressLab({ originalProfile }: StressLabProps) {
       };
 
       if (currentScenario === "income_drop") {
-        payload.income_drop_percent = 20;
+        payload.income_drop_percent = incomeDropPercent;
       } else if (currentScenario === "expense_spike") {
         payload.expense_amount = expenseAmount;
       } else if (currentScenario === "new_loan") {
@@ -95,7 +96,7 @@ export function StressLab({ originalProfile }: StressLabProps) {
             >
               <div className="flex items-center gap-3">
                 <TrendingDown className="w-5 h-5" />
-                <span className="font-semibold text-lg">20% Income Drop</span>
+                <span className="font-semibold text-lg">{incomeDropPercent}% Income Drop</span>
               </div>
               {activeScenario === "income_drop" && <ChevronRight className="w-5 h-5" />}
             </button>
@@ -141,6 +142,15 @@ export function StressLab({ originalProfile }: StressLabProps) {
           </div>
 
           <div className="mb-8">
+            {activeScenario === "income_drop" && (
+              <div className="px-2">
+                <div className="flex justify-between items-baseline mb-3">
+                  <label className="text-sm font-semibold text-slate-500 uppercase tracking-widest">Income Drop</label>
+                  <span className="text-xl font-bold text-slate-900">{incomeDropPercent}%</span>
+                </div>
+                <input type="range" min="5" max="50" step="5" value={incomeDropPercent} onChange={(e) => setIncomeDropPercent(Number(e.target.value))} className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
+              </div>
+            )}
             {activeScenario === "expense_spike" && (
               <div className="px-2">
                 <div className="flex justify-between items-baseline mb-3">
